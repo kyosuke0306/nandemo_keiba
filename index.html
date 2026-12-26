@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <title>何でも競馬</title>
 <meta name="description" content="書くだけで、日常がレースになる。その場で思いついたことを、友達と競馬のように予想して遊ぶアプリ。">
-<meta property="og:title" content="何でも競馬"><meta property="og:description" content="書くだけで、日常がレースになる。">
+<meta property="og:title" content="何でも競馬"><meta property="og:description" content="タップして名前を入れるだけで、一緒に遊べます。"><meta property="og:type" content="website"><meta property="og:url" content="https://kyosuke0306.github.io/nandemo_keiba/"><meta property="og:image" content="https://kyosuke0306.github.io/nandemo_keiba/og.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#c5412b"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="何でも競馬">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
@@ -228,11 +228,11 @@ const holes=r=>Array.from({length:need(r)},(_,j)=>j).filter(j=>r.part[j]==null);
 const V={
 title(){return`<main class="title"><div class="tt"><h1>何でも競馬</h1><p>書くだけで、日常がレースになる。</p></div><div class="tb2"><button class="main sun" data-a="solo">1台で遊ぶ<small>スマホを回して投票</small></button><button class="main wht" data-a="multi">複数台で遊ぶ<small>それぞれのスマホで投票</small></button><button class="ghost" data-a="help">遊び方</button></div>${hero}</main>`},
 mjoin(){const f=`<div class="f"><label for="mjn">あなたの名前</label><input id="mjn" maxlength="16" value="${esc(MJ.name)}" placeholder="名前" autocomplete="off"></div>`;
- if(MJ.link)return page(bar('友達の部屋','go','title'),`<div class="c"><p>部屋の番号</p><p class="big">${esc(MJ.code)}</p></div>${f}${btn('jn','部屋に入る')}`);
- return page(bar('複数台で遊ぶ','go','title'),`${f}${btn('mk','新しい部屋を作る')}<p class="c sub">または、友達の部屋に入る</p><div class="f"><label for="mjc">部屋の番号</label><input id="mjc" maxlength="6" value="${esc(MJ.code)}" placeholder="6文字" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-align:center;font-size:24px;letter-spacing:.2em;text-transform:uppercase"></div><button class="main wht2" data-a="jn">部屋に入る</button>`)},
+ if(MJ.link)return page(bar('友達の部屋','go','title'),`<div class="c"><p>部屋の番号</p><p class="big">${esc(MJ.link)}</p></div>${f}${btn('jl','部屋に入る')}`);
+ return page(bar('複数台で遊ぶ','go','title'),`${f}${MJ.code?btn('re','前と同じ部屋に入る'):btn('mk','新しい部屋を作る')}<div class="row">${MJ.code?gh('mk','新しい部屋を作る'):''}${gh('num','番号で入る')}</div>`)},
 lobby(){const r=S.races[0],on=r&&['bet','closed'].includes(r.status),h=S.members.find(m=>m.id===N.room?.host);
  if(!N.ok)return page(bar('部屋','leave'),'<p class="c">部屋につないでいます</p>');
- return page(bar('部屋','leave'),`<div class="c"><div class="qr" role="img" aria-label="部屋に入るQRコード">${qr(roomUrl())}</div><p class="big" style="letter-spacing:.08em">${N.code}</p><p class="sub">友達のカメラでQRコードを読むと、そのまま入れます。</p></div>${on?btn('go',r.status==='bet'?'投票へ':'今のレースへ',r.status==='bet'?'myvote':'race'):boss()?btn('go','お題を作る','topic'):`<p class="c"><b>進行役の${esc(h?.name||'')}さんが、お題を作るのを待っています</b></p>`}${gh('share','リンクを送る')}<div class="list">${rankRows().join('')}</div>${boss()?'':gh('host','進行役を代わる')}`)},
+ return page(bar('部屋','leave'),`${invite()}${on?btn('go',r.status==='bet'?'投票へ':'今のレースへ',r.status==='bet'?'myvote':'race'):boss()?btn('go','お題を作る','topic'):`<p class="c"><b>進行役の${esc(h?.name||'')}さんが、お題を作るのを待っています</b></p>`}<div class="list">${rankRows().join('')}</div>${boss()?'':gh('host','進行役を代わる')}`)},
 names(){const nw=S.nw;return page(bar(nw?'新規で始める':'メンバー','go',nw?'title':'hub'),`<h2 class="c">遊ぶ人の名前</h2><p class="sub c">1人ずつ書いてください。${nw?'全員':'新しい人は'}1,000ptから始まります。</p>${fields(S.md,'m','名前','名前',20,2,'もう1人追加する')}${btn('mem',nw?'次へ':'保存する')}`)},
 form(){const d=S.draft;return page(bar('お題を作る','go',S.races.length?'hub':'names'),`<div class="f"><label for="ti">何を予想する？</label><input id="ti" maxlength="30" value="${esc(d.title)}" placeholder="例：次にすれ違う車の色"></div>
 <div class="f"><h3>候補</h3>${fields(d.items,'i','候補を書く','候補',18,2,'もう1つ追加する')}</div>
@@ -241,7 +241,7 @@ hub(){const o=open_();return page(bar('何でも競馬','go','title'),`${o.lengt
 ranking(){return page(bar('ランキング','go','hub'),plist(rankRows(),8)+gh('reset','全員を1,000ptにもどす'))},
 past(){const L=[...S.races].reverse().filter(r=>['done','void'].includes(r.status));return page(bar('これまでのレース','go','hub'),L.length?plist(L.map(li)):'<p class="big c">まだありません</p>'+btn('go','新しいお題で遊ぶ','topic'))},
 race(){const r=R(),h=bar(r.title,'go','hub'),b=V['r_'+r.status](r);return typeof b==='string'?page(h,b):fit(h,...b)},
-r_bet(r){if(N){const v=r.tickets.some(t=>t.mid===N.me),k=boss()&&v;return`<div class="c"><h2>投票中</h2><p class="sub">オッズは、だれかが投票するたびに動きます。</p></div><div class="list">${S.members.map(m=>{const k=r.tickets.filter(t=>t.mid===m.id);return`<div><span class="g"><b>${esc(m.name)}</b></span><span class="sub">${k.length?'投票済み '+pt(k.reduce((a,t)=>a+cost(t),0)):'まだ'}</span></div>`}).join('')}</div><p class="c">締め切り ${dlTag(r)}</p>${k?btn('close','締め切って結果へ'):btn('voter',v?'投票を変える':'投票する',N.me)}${boss()?`<div class="row">${k?gh('voter','投票を変える',N.me):''}${gh('dlset',r.dl?'締め切りを変える':'締め切り時間を決める')}${gh('void','中止する')}</div>`:'<p class="sub c">進行役が締め切ると、結果を待つ画面になります。</p>'}`}
+r_bet(r){if(N){const v=r.tickets.some(t=>t.mid===N.me),k=boss()&&v;return`<div class="c"><h2>投票中</h2><p class="sub">オッズは、だれかが投票するたびに動きます。</p></div><div class="list">${S.members.map(m=>{const k=r.tickets.filter(t=>t.mid===m.id);return`<div><span class="g"><b>${esc(m.name)}</b></span><span class="sub">${k.length?'投票済み '+pt(k.reduce((a,t)=>a+cost(t),0)):'まだ'}</span></div>`}).join('')}</div><p class="c">締め切り ${dlTag(r)}</p>${k?btn('close','締め切って結果へ'):btn('voter',v?'投票を変える':'投票する',N.me)}${boss()?`<div class="row">${k?gh('voter','投票を変える',N.me):''}${gh('dlset',r.dl?'締め切りを変える':'締め切り時間を決める')}${gh('call','友達を呼ぶ')}${gh('void','中止する')}</div>`:`${gh('call','友達を呼ぶ')}<p class="sub c">進行役が締め切ると、結果を待つ画面になります。</p>`}`}
  return`<div class="c"><h2>だれが投票する？</h2><p class="sub">投票中のオッズは全員同じです。締め切ると、投票を反映した最終オッズになります。</p></div><div class="odai ${live().length>10?'three':''}">${live().map(m=>{const k=r.tickets.filter(t=>t.mid===m.id);return`<button data-a="voter" data-v="${m.id}">${esc(m.name)}<br><span class="sub">${k.length?'投票済み '+pt(k.reduce((a,t)=>a+cost(t),0)):'まだ'}</span></button>`}).join('')}</div><div class="c f"><p>締め切り ${dlTag(r)}${r.dl?`<br><span class="sub">${at(r.dl)}に自動で締め切ります</span>`:''}</p>${gh('dlset',r.dl?'締め切りを変える':'締め切り時間を決める')}</div>${btn('close','締め切って結果へ','',!r.tickets.length)}${gh('void','中止する')}`},
 r_closed(r){if(!boss())return`<div class="c f"><p class="big">結果を待っています</p><p>投票は締め切りました。進行役が結果を入れると、ここに出ます。</p></div>${r.tickets.some(t=>t.mid===N.me)?gh('mine','自分の投票を見る'):''}`;
  const cb=r.kind==='combo',h=holes(r).length,p=r.part;S.sel=[0,1,2,3,4].map(j=>p[j]==null?[]:[p[j]]);
@@ -292,9 +292,12 @@ function names(){const L=S.md.map(m=>({...m,name:m.name.trim()||m.old||''})).fil
 const A={
 solo(){if(!S.members.length)return A.newgame();$('dlgin').innerHTML=`<h2>1台で遊ぶ</h2><button class="main" data-a="cont">続きから<small>${live().length}人、${S.races.length}レース</small></button><button class="ghost" data-a="newgame">新規で始める</button><p class="sub">新規で始めると、名前を決めたところで前の記録は消えます。</p>`;$('dlg').showModal()},
 multi(){let o;try{o=JSON.parse(localStorage.getItem(NK))}catch{}MJ={name:o?.name||'',code:o?.code||''};S.view='mjoin';render()},
-mk(){joinRoom(1)},jn(){joinRoom(0)},
-async share(){const url=roomUrl();try{if(navigator.share)await navigator.share({title:'何でも競馬',text:'何でも競馬で遊ぼう',url});else{await navigator.clipboard.writeText(url);say('リンクをコピーしました')}}catch(e){if(e?.name!=='AbortError')say('送れませんでした。番号を伝えてください')}},
-leave(){ask('部屋を出ますか？ 同じ番号と名前で、続きから入れます。','部屋を出る',leave)},
+mk(){joinRoom('mk')},re(){joinRoom('re',MJ.code)},jl(){joinRoom('link',MJ.link)},
+num(){$('dlgin').innerHTML=`<div class="f"><label for="mjc">部屋の番号</label><input id="mjc" maxlength="6" placeholder="6文字" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-align:center;font-size:24px;letter-spacing:.2em;text-transform:uppercase"></div><button class="main" data-a="jn">部屋に入る</button><button class="ghost" data-a="dx">やめる</button>`;$('dlg').showModal()},
+jn(){const v=$('mjc').value;$('dlg').close();joinRoom('jn',v)},
+call(){$('dlgin').innerHTML=invite()+'<button class="ghost" data-a="dx">閉じる</button>';$('dlg').showModal()},
+async share(){const url=shareUrl();try{if(navigator.share)await navigator.share({title:'何でも競馬',text:'何でも競馬で遊ぼう。リンクを開いて名前を入れるだけ',url});else{await navigator.clipboard.writeText(url);say('リンクをコピーしました')}}catch(e){if(e?.name!=='AbortError')say('送れませんでした。番号を伝えてください')}},
+leave(){ask('部屋を出ますか？ 次は「前と同じ部屋に入る」から、続きができます。','部屋を出る',leave)},
 host(){ask('進行役を代わりますか？ お題作りと結果の入力を、あなたが行います。','代わる',()=>{N.room.host=N.me;pushRoom();render()})},
 go(v){if(N){if(['hub','names','title'].includes(v))v='lobby';if(v==='myvote')return A.voter(N.me)}if(v==='names'&&S.view!=='title'){S.md=mdraft();S.nw=!S.races.length}if(v==='race')S.edit=null;if(v==='topic'){S.draft??=blank();v='form'}S.view=v;render()},
 pg(v){S.pg+=+v;render()},
@@ -342,14 +345,17 @@ again(){const r=R();begin({title:r.title,kind:r.kind,legs:[...r.legs],runners:[.
 copy(){const r=R(),t=known(r).at(-1),k=winners(r,t)[0];const s=`【何でも競馬】${r.title}\n${r.order.map((i,j)=>(r.kind==='combo'?r.legs[j]:j+1+'着')+' '+r.runners[i]).join('\n')}\n${tn(r,t)} ${fo(od(r,t,k))}倍\n\nランキング\n${byPts().map((m,i)=>`${i+1}位 ${m.name} ${pt(m.pts)}`).join('\n')}`;try{navigator.clipboard.writeText(s).then(()=>say('コピーしました'),()=>say('コピーできませんでした'))}catch{say('コピーできませんでした')}},
 help(){$('dlgin').innerHTML=`<h2>遊び方</h2><ol style="text-align:left;margin:0;padding-left:1.4em"><li>お題と候補を書く</li><li>オッズがすぐに出る</li><li>1台ならスマホを回して、複数台ならそれぞれのスマホで投票する</li><li>締め切るまでは、何度でも変えられる</li><li>本番を見て、結果をまとめて入れると配当が出る</li></ol><p style="text-align:left;font-size:15px"><b>オッズの決まり方</b><br>車の色や天気など、よくあるお題は、起こりやすさの目安から最初のオッズを出します。知らないお題は全部同じで始まります。そのあとは、投票が多いものほど倍率が下がります。1台で遊ぶときは、先の人が不利にならないように、投票中は最初のオッズのままで、締め切ると最終オッズになります。複数台のときは、すぐに動きます。3連単などの倍率も、そこから自動で計算します。</p><p style="text-align:left;font-size:14px">ポイントは遊び専用で、お金や賞品とは交換できません。300pt未満の人は、次のレースで300ptに補充されます。1台の記録はこのブラウザの中だけに残ります。複数台のときは、名前と投票を、番号で暗号化して無料の中継サーバー（EMQX）に送ります。本名は書かないほうが安心です。</p><button class="main" id="ok">わかった</button>`;$('dlg').showModal();$('ok').onclick=()=>$('dlg').close()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v)});
-document.addEventListener('input',e=>{const t=e.target,k=t.dataset.f;if(t.id==='mjn')MJ.name=t.value;else if(t.id==='mjc')MJ.code=t.value;else if(t.id==='ti')S.draft.title=t.value;else if(t.id==='ddlat'){S.draft.at=t.value;$('ddlh').textContent=dlh(t.value)}else if(t.id==='ddsat'){S.dd.at=t.value;$('ddsh').textContent=dlh(t.value)}else if(k){const i=+t.dataset.i;if(k==='m')S.md[i].name=t.value;else F[k]()[i]=t.value;}else return;save()});
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.f;if(t.id==='mjn')MJ.name=t.value;else if(t.id==='ti')S.draft.title=t.value;else if(t.id==='ddlat'){S.draft.at=t.value;$('ddlh').textContent=dlh(t.value)}else if(t.id==='ddsat'){S.dd.at=t.value;$('ddsh').textContent=dlh(t.value)}else if(k){const i=+t.dataset.i;if(k==='m')S.md[i].name=t.value;else F[k]()[i]=t.value;}else return;save()});
 document.addEventListener('keydown',e=>{const t=e.target,k=t.dataset?.f;if(t.id==='ti'&&e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$('i0').focus();return}if(!k||e.key!=='Enter'||e.isComposing||e.keyCode===229)return;e.preventDefault();const n=$(k+(+t.dataset.i+1));if(n)n.focus();else if(t.value.trim()&&F[k]().length<FMAX[k])A.fadd(k)});
 /* ---- 複数台 ----
  rooms/{番号}            進行役だけが書く：host, race, pts（今の投票を引く前の持ち点）
  rooms/{番号}/players/{人} 本人だけが書く：name, rid（どのレースへの投票か）, t（投票）
  S は、この2つから毎回組み立てる。進行役は手元のレースが正、本人の投票は手元が正。 */
 const NK='nandemo-keiba-room';let MJ={name:'',code:''},joining=0;
-const roomUrl=()=>location.href.split('#')[0]+'#'+N.code;
+const roomUrl=()=>location.origin+location.pathname+'#'+N.code;
+/* 共有用。openExternalBrowser は LINE の中ではなく、いつものブラウザで開いてもらうための印 */
+const shareUrl=()=>location.origin+location.pathname+'?openExternalBrowser=1#'+N.code;
+const invite=()=>`<div class="c"><div class="qr" role="img" aria-label="部屋に入るQRコード">${qr(roomUrl())}</div><p class="sub">近くの友達は、カメラでQRコードを読む</p><p><b class="num" style="font-size:22px;letter-spacing:.08em">${N.code}</b></p></div><button class="main wht2" data-a="share">LINEなどでリンクを送る</button>`;
 let qm={};function qr(t){if(qm.t!==t){const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;qm={t,s:`<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${d}" fill="#23191c"/></svg>`}}return qm.s}
 const J=(x,d)=>{try{return JSON.parse(x)??d}catch{return d}},sid=x=>typeof x==='string'&&/^\w{1,40}$/.test(x);
 const cleanT=(L,mid,n)=>(Array.isArray(L)?L:[]).filter(k=>k&&T[k.type]&&!T[k.type].cb&&sid(k.id)&&Array.isArray(k.keys)&&k.keys.length&&Number.isFinite(k.stake)&&k.stake>0&&k.keys.every(q=>typeof q==='string'&&q.split('-').length===T[k.type].c&&q.split('-').every(i=>/^\d+$/.test(i)&&+i<n))).map(k=>({...k,mid:mid||String(k.mid),pay:+k.pay||0}));
@@ -374,6 +380,7 @@ function apply(){if(!N?.room||!N.pl)return;const first=!N.ok;N.ok=1;const old=S.
   else r.tickets=r.tickets.filter(t=>M(t.mid));
   if(now2(r))S.members.forEach(m=>m.pts-=paid(r,m.id))}
  S.races=r?[r]:[];S.rid=r?.id??null;
+ const came=N.known&&S.members.filter(m=>m.id!==N.me&&!N.known.has(m.id));N.known=new Set(S.members.map(m=>m.id));if(came?.length)setTimeout(say,0,came.map(m=>m.name).join('さん、')+'さんが入りました');
  const k=r?r.id+r.status:'',ch=k!==N.seen,was0=N.seen;N.seen=k;
  if(!h&&ch&&r){if($('dlg').open)$('dlg').close();S.edit=null;S.rp=0;
   if(r.status==='bet'&&(first||!was0?.startsWith(r.id))){A.voter(N.me);say('オッズが出ました');return}
@@ -382,12 +389,15 @@ function apply(){if(!N?.room||!N.pl)return;const first=!N.ok;N.ok=1;const old=S.
   if(!first&&r.status==='done'&&r.tickets.some(t=>t.mid===N.me&&t.pay))confetti();return}
  if(['lobby','vote','race'].includes(S.view))render()}
 function leave(){N?.un.forEach(f=>f());N?.db.close();N=null;history.replaceState(null,'',location.pathname+location.search);S=solo||fresh();solo=null;S.view='title';render()}
-async function joinRoom(mk){const name=MJ.name.trim(),z=MJ.code.normalize('NFKC').trim().toUpperCase();if(joining)return;
+async function joinRoom(how,num=''){const mk=how==='mk',name=MJ.name.trim(),z=num.normalize('NFKC').trim().toUpperCase();if(joining)return;
  if(!name)return say('あなたの名前を書いてください');if(!mk&&!/^[A-Z2-9]{6}$/.test(z))return say('6文字の番号を入れてください');
  joining=1;const code=mk?Sync.newCode():z;let me=id(),db;say(mk?'部屋を作っています':'部屋を探しています',9e3);
  try{db=await Sync.open(code,on=>{if(N?.db===db)say(on?'つながりました':'電波が切れました。つなぎ直しています')});
   if(mk)await db.doc('rooms/'+code).set({host:me,at:Date.now(),pts:'{}',race:'null'});
-  else{if(!(await db.doc('rooms/'+code).get()).exists){db.close();return say('その番号の部屋が見つかりません')}
+  else{if(!(await db.doc('rooms/'+code).get()).exists){
+    if(how==='jn'){db.close();return say('その番号の部屋が見つかりません')}
+    // 前の部屋やリンクの部屋が消えていたら、同じ番号で作り直す。だから同じリンクがずっと使える
+    await db.doc('rooms/'+code).set({host:me,at:Date.now(),pts:'{}',race:'null'},true)}
    const L=(await db.collection(`rooms/${code}/players`).get()).docs,o=J(localStorage.getItem(NK),{}),same=L.find(d=>d.data().name===name);
    const mine=o.code===code&&L.find(d=>d.id===o.me&&d.data().name===name);
    if(mine)return enter(db,code,mine.id,name);
@@ -418,8 +428,8 @@ function migrate(d){const s={...fresh(),...d};s.races.forEach(r=>{if(r.status===
 let d0;try{d0=JSON.parse(localStorage.getItem(KEY))}catch{}
 const boot=(d,keep)=>{if(d)S=migrate(d);if(!keep)S.view='title';if(['sim','calc','odds'].includes(S.view))S.view='race';S.edit=null;try{tick();render()}catch{S.view='title';render()}};
 boot(d0);
-/* QRコードやリンクから開いたときは、名前だけ聞いて部屋へ */
-const fromHash=()=>{const h=location.hash.slice(1).toUpperCase();if(!/^[A-Z2-9]{6}$/.test(h)||N)return;const o=J(localStorage.getItem(NK),{});MJ={name:o.name||'',code:h,link:1};S.view='mjoin';render()};
+/* QRコードやリンクから開いたとき。名前を覚えていればそのまま部屋へ、なければ名前だけ聞く */
+const fromHash=()=>{const h=location.hash.slice(1).toUpperCase();if(!/^[A-Z2-9]{6}$/.test(h)||N?.code===h)return;if(N)leave();const o=J(localStorage.getItem(NK),{});MJ={name:o.name||'',code:o.code||'',link:h};S.view='mjoin';render();if(MJ.name)joinRoom('link',h)};
 addEventListener('hashchange',fromHash);fromHash();
 }
 </script></body></html>

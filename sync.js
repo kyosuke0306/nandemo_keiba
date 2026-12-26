@@ -47,7 +47,8 @@ const Sync=(()=>{
       doc:p=>({
         // 届くのを少し待ってから返す。待っても来なければ「ない」
         get:()=>new Promise(ok=>{if(docs.has(p))return ok(snap(p));const g=q=>{if(q===p){subs.delete(g);clearTimeout(to);ok(snap(p))}};const to=setTimeout(()=>{subs.delete(g);ok(snap(p))},5000);subs.add(g)}),
-        set:async d=>{const x={v:Math.max(docs.get(p)?.v||0,Date.now())+1,d};docs.set(p,x);own.set(p,x);tell(p);await put(p)},
+        // weak: 部屋が消えていたときの作り直し。本物があとから届いたら、そちらが勝つ
+        set:async(d,weak)=>{const x={v:weak?Math.random():Math.max(docs.get(p)?.v||0,Date.now())+1,d};docs.set(p,x);own.set(p,x);tell(p);await put(p)},
         onSnapshot:cb=>listen(q=>q===p,()=>snap(p),s=>s.exists&&cb(s))}),
       collection:c=>({
         get:()=>new Promise(ok=>setTimeout(()=>ok(list(c)),900)),
