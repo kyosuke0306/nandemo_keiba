@@ -45,7 +45,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 .hot{color:var(--hit)}
 .qr{width:min(46vw,190px);margin:0 auto 8px;padding:10px;background:#fff;border-radius:14px}.qr svg{display:block;width:100%;height:auto}
 .fit{height:100vh;height:100dvh;display:flex;flex-direction:column}.fit>.in{width:100%;max-width:560px;margin:0 auto;padding:8px 12px;display:grid;gap:6px;flex:none}.fit>.sc{flex:0 1 auto;min-height:150px;overflow:auto;width:100%;max-width:560px;margin:0 auto;padding:0 12px;overscroll-behavior:contain}.fit thead th{position:sticky;top:0;background:var(--bg);z-index:1;box-shadow:0 1px 0 var(--line)}
-.fit .types{flex-wrap:nowrap}.fit .types button{flex:1 1 0;padding:4px 0;white-space:nowrap}
+.fit .types{flex-wrap:nowrap}.types [aria-disabled]{color:var(--sub);opacity:.5}.fit .types button{flex:1 1 0;padding:4px 0;white-space:nowrap}
 .vb .bar>div{padding:4px 12px}.vb h1{font-size:18px}.vb h1 small{display:block;font:700 13px/1.3 "Zen Kaku Gothic New",sans-serif}
 .wal{background:var(--deep);color:#fff}.wal>div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;align-items:center}.wal>div>*{min-height:48px;padding:4px;line-height:1.3;font-size:13px;display:grid;align-content:center}.wal b{display:block;font-size:17px;font-weight:900}.wal button{text-decoration:underline;text-underline-offset:3px}
 .dl.soon{background:var(--sun);color:#23191c;border-radius:8px;padding:0 6px}
@@ -178,7 +178,7 @@ const hero=`<svg class="run" viewBox="0 0 720 270" role="img" aria-label="トラ
 <g transform="translate(572 90) scale(1.850)"><path d="M4 50q20 8 50 0V22" fill="none" stroke="#ffe3c2" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="30" r="20" fill="#7b4fb0"/><path d="M24 30a5 5 0 1 1 5 5 11 11 0 1 1 9-13" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/><path d="m51 18-3-9M57 18l3-9" stroke="#ffe3c2" stroke-width="3" stroke-linecap="round"/><circle cx="55" cy="25" r="2.400" fill="#23191c"/></g></svg>`;
 
 
-const blank=()=>({v:2,title:'',kind:'rank',items:['','',''],legs:[],dt:'none',at:loc(Date.now()+36e5)});
+const blank=()=>({v:2,title:'',kind:'rank',items:['','','',''],legs:[],dt:'none',at:loc(Date.now()+36e5)});
 const STN={pick:'本命えらび',bet:'投票中',closed:'結果まち',done:'確定',void:'中止'};
 const LS=6,FS=12;
 const brk=c=>esc(c).replace('&#40;','(').replace('(','<br>(');
@@ -257,7 +257,7 @@ vote(){const r=R(),m=M(S.mid),cb=r.kind==='combo',ts=typesOf(r),t=T[S.type],mine
  const L=keysNow(r),tot=L.length*S.stake,[lo,hi]=range(r,L),rg=f=>lo===hi?f(lo):f(lo)+'〜'+f(hi);
  const d=S.type==='place'?`${placeN(r.runners.length)}着までに入る1つを当てる`:S.type==='two'?`${r.legs.length}つのうち${r.legs.length-1}つ以上当てる`:t.d;
  const head=`<div class="vb">${bar(m.name+'さんの投票','go','race').replace('</h1>',`<small>${esc(r.title)}</small></h1>`)}<div class="wal"><div><span>持ちポイント<b class="num">${pt(m.pts)}</b></span><button data-a="mine" ${mine.length?'':'disabled style="text-decoration:none"'}>投票済み ${mine.length}件<b class="num">${pt(mine.reduce((a,k)=>a+cost(k),0))}</b></button><span>締め切り${dlTag(r)}</span></div></div></div>`;
- const top=`<div class="seg types">${ts.map(k=>`<button data-a="type" data-v="${k}" aria-pressed="${S.type===k}">${tn(r,k)}</button>`).join('')}</div>${!cb&&t.c>1?`<div class="seg">${Object.entries(MODES).map(([k,x])=>`<button data-a="mode" data-v="${k}" aria-pressed="${S.mode===k}">${k==='form'?'フォーメー<br>ション':x}</button>`).join('')}</div>`:''}<p class="sub c" style="line-height:1.35">${d}${!cb&&t.c>1?`／${MD[S.mode]}`:''}</p>`;
+ const top=`<div class="seg types">${(cb?ts:Object.keys(T).filter(k=>!T[k].cb)).map(k=>`<button data-a="type" data-v="${k}" aria-pressed="${S.type===k}" ${ts.includes(k)?'':'aria-disabled="true"'}>${tn(r,k)}</button>`).join('')}</div>${!cb&&t.c>1?`<div class="seg">${Object.entries(MODES).map(([k,x])=>`<button data-a="mode" data-v="${k}" aria-pressed="${S.mode===k}">${k==='form'?'フォーメー<br>ション':x}</button>`).join('')}</div>`:''}<p class="sub c" style="line-height:1.35">${d}${!cb&&t.c>1?`／${MD[S.mode]}`:''}</p>`;
  const go=L.length?btn('buy',tot>have?'ポイントが足りません':ed?'この内容に変更する':'この予想で投票する','',tot>have):ed?btn('buy','予想を選んでください','',1):mine.length?N?btn('go','投票を終える','race'):btn('next','次の人へ'):btn('buy','予想を選んでください','',1);
  const foot=`<div class="foot"><div>${ed?`<p style="font-size:14px;line-height:1.3"><b>投票を変更中</b> <button data-a="edx" style="text-decoration:underline;min-height:32px;padding:0 10px">変更をやめる</button></p>`:''}
 <button class="now2" data-a="brk" ${L.length>1?'':'disabled'}><span><b>${tn(r,S.type)}</b> ${L.length===1?nameOf(r,L[0],S.type):L.length+'通り 選択中'}</span><b class="num">${L.length?rg(fo)+'倍':'0.0倍'}${L.length>1?'<small>組ごとに見る</small>':''}</b></button>
@@ -323,7 +323,7 @@ fdel(v){const[k,i]=v.split(',');F[k]().splice(+i,1);render()},
 reset(){if(busy())return say('先に開催中のレースを終えてください');ask('全員のポイントを1,000ptにもどしますか？','もどす',()=>{live().forEach(m=>m.pts=1000);render()})},
 voter(v){const r=R();S.mid=v;S.edit=null;S.view='vote';S.type=r.kind==='combo'?'all':'win';if(!typesOf(r).includes(S.type))S.type=typesOf(r)[0];S.mode='normal';clr();render()},
 rp(v){S.rp=+v;render()},
-type(v){S.type=v;clr();render()},mode(v){S.mode=v;clr();render()},stake(v){S.stake=+v;render()},
+type(v){if(!typesOf(R()).includes(v))return say(`${T[v].n}は、候補が${T[v].min}つ以上のときに使えます`,2500);S.type=v;clr();render()},mode(v){S.mode=v;clr();render()},stake(v){S.stake=+v;render()},
 sel(v){const r=R(),[j,i]=v.split(',').map(Number),s=S.sel,on=s[j].includes(i),one=r.status!=='bet',cb=r.kind==='combo',md=cb?(one?'one':'form'):one?'normal':T[S.type].c===1?'form':S.mode;
  if(on)s[j]=s[j].filter(x=>x!==i);else{if(md==='one'||md==='normal'||(md==='flow'&&j===0))s[j]=[];if(md==='normal'||md==='flow')s.forEach((c,q)=>s[q]=c.filter(x=>x!==i));s[j]=[...s[j],i].sort((a,b)=>a-b)}if(r.status==='closed')r.part=s.slice(0,need(r)).map(x=>x.length?x[0]:null);render()},
 buy(){tick();const r=R(),m=M(S.mid),keys=keysNow(r),o=r.tickets.find(t=>t.id===S.edit),k={id:id(),mid:m.id,type:S.type,keys,stake:S.stake,pay:0,mode:S.mode,sel:S.sel};if(r.status!=='bet'||!keys.length||cost(k)>m.pts+(o?cost(o):0))return;
